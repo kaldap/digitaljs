@@ -99,7 +99,7 @@ export const GateX1 = GateSVG.define('GateX1', {
 }, {
     initialize() {
         const bits = this.get('bits');
-        const inputs = this.get('inputs');
+        const inputs = this.get('inputs');        
 
         const ports = [];
         for (let i = 1; i <= inputs; i++)
@@ -131,10 +131,19 @@ export const GateX1 = GateSVG.define('GateX1', {
         let ret = data.in1;
         for (let i = 2; i <= this.get('inputs'); i++)
             ret = this.binoperation(ret, data['in' + i]);
-        return { out: this.finoperation(ret) };
+        return { out: this.defaultize(this.finoperation(ret)) };
     },
-    finoperation(val) {
+    finoperation(val) {        
         return val
+    },
+    defaultize(val) {
+      if (!val.isFullyDefined) {
+        const bits = this.get('bits') || 1;
+        const def = this.get('default');
+        if (def !== undefined)
+          return Vector3vl.fromBin(def, bits);
+      }
+      return val
     },
     _gateParams: GateSVG.prototype._gateParams.concat(['inputs']),
     _unsupportedPropChanges: GateSVG.prototype._unsupportedPropChanges.concat(['inputs']),
