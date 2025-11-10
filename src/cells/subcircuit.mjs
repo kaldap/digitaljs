@@ -30,6 +30,7 @@ export const Subcircuit = Box.define('Subcircuit', {
     initialize() {
         this.bindAttrToProp('text.type/text', 'celltype');
         
+        const decors = { clock: Box.prototype.decorClock };
         const graph = this.get('graph');
         console.assert(graph instanceof joint.dia.Graph);
         graph.set('subcircuit', this);
@@ -48,7 +49,12 @@ export const Subcircuit = Box.define('Subcircuit', {
         const size = { width: 80, height: vcount*16+8 };
         const ports = [], iomap = {};
         for (const [num, io] of inputs.entries()) {
-            ports.push({ id: io.get('net'), group: 'in', dir: 'in', bits: io.get('bits'), labelled: true });
+            const hasDecor = !!io.get('decor');
+            const decorObj = hasDecor ? decors[io.get('decor')] : undefined;
+            const labelled = !!(io.get('labelled') ?? !hasDecor);
+            const obj = { id: io.get('net'), group: 'in', dir: 'in', bits: io.get('bits'), labelled: labelled };
+            if (decorObj) obj.decor = decorObj;
+            ports.push(obj);            
         }
         for (const [num, io] of outputs.entries()) {
             ports.push({ id: io.get('net'), group: 'out', dir: 'out', bits: io.get('bits'), labelled: true });
